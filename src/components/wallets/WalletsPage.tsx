@@ -1,0 +1,197 @@
+"use client"
+
+import React, { useState } from 'react'
+import { Wallet } from '@/lib/types'
+import { WalletCard } from './WalletCard'
+import { Button } from '@/components/ui/button'
+import { Plus, Settings2, Info, LogOut } from 'lucide-react'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useAuth } from '@/firebase'
+import { signOut } from 'firebase/auth'
+
+interface WalletsPageProps {
+  wallets: Wallet[]
+  onAddWallet: (wallet: Partial<Wallet>) => void
+  backdropColor?: string
+  onBackdropColorChange?: (color: string) => void
+}
+
+export const WalletsPage: React.FC<WalletsPageProps> = ({ 
+  wallets, 
+  onAddWallet, 
+  backdropColor = '#26222B',
+  onBackdropColorChange 
+}) => {
+  const [isAddOpen, setIsAddOpen] = useState(false)
+  const [activeWalletId, setActiveWalletId] = useState<string | null>(null)
+  const auth = useAuth()
+  const [newWallet, setNewWallet] = useState({
+    name: '',
+    goalAmount: '',
+    color: '#7E70CC',
+    icon: '💰'
+  })
+
+  const handleAdd = () => {
+    onAddWallet({
+      ...newWallet,
+      balance: 0,
+      goalAmount: newWallet.goalAmount ? parseFloat(newWallet.goalAmount) : undefined
+    })
+    setIsAddOpen(false)
+    setNewWallet({ name: '', goalAmount: '', color: '#7E70CC', icon: '💰' })
+  }
+
+  const handleWalletClick = (id: string) => {
+    setActiveWalletId(activeWalletId === id ? null : id)
+  }
+
+  const handleSignOut = () => {
+    signOut(auth)
+  }
+
+  return (
+    <div className="flex flex-col h-full animate-fade-in relative">
+      <header className="px-6 pt-12 pb-2 flex justify-between items-center z-20">
+        <h1 className="text-3xl font-bold tracking-tight">Wallets</h1>
+        <div className="flex gap-2">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="icon" className="rounded-full bg-white/5 hover:bg-white/10 transition-colors">
+                <Settings2 size={20} />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-64 apple-glass bg-black/90 border-white/10 text-white p-4">
+              <div className="space-y-6">
+                <h4 className="text-xs font-bold uppercase tracking-widest text-white/50">App Settings</h4>
+                
+                <div className="grid gap-2">
+                  <Label className="text-xs font-medium text-white/70">Backdrop Color</Label>
+                  <div className="flex gap-2 items-center">
+                    <input 
+                      type="color" 
+                      value={backdropColor} 
+                      onChange={(e) => onBackdropColorChange?.(e.target.value)}
+                      className="h-10 w-full rounded-xl bg-transparent border-none cursor-pointer outline-none"
+                    />
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={() => onBackdropColorChange?.('#26222B')}
+                      className="text-[10px] uppercase font-bold text-accent hover:bg-accent/10"
+                    >
+                      Reset
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-white/10">
+                  <Button 
+                    variant="destructive" 
+                    size="sm" 
+                    onClick={handleSignOut}
+                    className="w-full flex items-center justify-center gap-2 rounded-xl"
+                  >
+                    <LogOut size={16} />
+                    Sign Out
+                  </Button>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
+
+          <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+            <DialogTrigger asChild>
+              <Button size="icon" className="rounded-full bg-accent hover:bg-accent/90">
+                <Plus size={24} />
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="apple-glass bg-black/80 text-white border-white/10 sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>New Wallet</DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="name">Wallet Name</Label>
+                  <Input 
+                    id="name" 
+                    placeholder="E.g. Savings, Rent" 
+                    value={newWallet.name}
+                    onChange={(e) => setNewWallet({...newWallet, name: e.target.value})}
+                    className="bg-white/5 border-white/10 focus:ring-accent" 
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="goal">Goal Amount (€)</Label>
+                  <Input 
+                    id="goal" 
+                    type="number" 
+                    placeholder="Optional" 
+                    value={newWallet.goalAmount}
+                    onChange={(e) => setNewWallet({...newWallet, goalAmount: e.target.value})}
+                    className="bg-white/5 border-white/10 focus:ring-accent" 
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="grid gap-2">
+                    <Label>Color</Label>
+                    <input 
+                      type="color" 
+                      value={newWallet.color}
+                      onChange={(e) => setNewWallet({...newWallet, color: e.target.value})}
+                      className="h-10 w-full rounded-md bg-transparent border-none cursor-pointer" 
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label>Icon (Emoji)</Label>
+                    <Input 
+                      placeholder="Emoji" 
+                      value={newWallet.icon}
+                      onChange={(e) => setNewWallet({...newWallet, icon: e.target.value})}
+                      className="bg-white/5 border-white/10" 
+                    />
+                  </div>
+                </div>
+                <Button onClick={handleAdd} className="mt-4 bg-accent text-white h-12 rounded-2xl">Create Wallet</Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </header>
+
+      <main className="flex-1 overflow-y-auto px-6 pb-40 no-scrollbar pt-4">
+        {wallets.length === 0 ? (
+          <div className="h-64 flex flex-col items-center justify-center text-muted-foreground text-center">
+            <p className="opacity-50">No wallets yet.<br/>Tap + to add your first account.</p>
+          </div>
+        ) : (
+          <div className="flex flex-col">
+            {wallets.map((wallet, index) => (
+              <WalletCard 
+                key={wallet.id} 
+                wallet={wallet} 
+                index={index}
+                isActive={activeWalletId === wallet.id}
+                onClick={() => handleWalletClick(wallet.id)}
+              />
+            ))}
+          </div>
+        )}
+
+        {activeWalletId && (
+          <div className="mt-8 animate-fade-in p-4 apple-glass rounded-3xl bg-white/5 border-white/5 text-center">
+            <div className="flex items-center justify-center gap-2 text-accent mb-2">
+              <span className="text-xs font-bold uppercase tracking-widest flex items-center gap-1.5">
+                <Info size={14} /> Active Account
+              </span>
+            </div>
+            <p className="text-sm text-muted-foreground">This wallet is currently focused. Tap again to collapse.</p>
+          </div>
+        )}
+      </main>
+    </div>
+  )
+}

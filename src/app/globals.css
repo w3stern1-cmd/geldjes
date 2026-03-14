@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 260 12% 98%;
+    --foreground: 260 15% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 260 15% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 260 15% 10%;
+    --primary: 249 48% 62%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 260 10% 90%;
+    --secondary-foreground: 260 15% 10%;
+    --muted: 260 10% 90%;
+    --muted-foreground: 260 10% 40%;
+    --accent: 215 75% 51%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 260 10% 85%;
+    --input: 260 10% 85%;
+    --ring: 249 48% 62%;
+    --radius: 1.25rem;
+  }
+
+  .dark {
+    --background: 265 12% 15%;
+    --foreground: 260 20% 98%;
+    --card: 265 15% 18%;
+    --card-foreground: 260 20% 98%;
+    --popover: 265 15% 18%;
+    --popover-foreground: 260 20% 98%;
+    --primary: 249 48% 62%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 265 12% 22%;
+    --secondary-foreground: 260 20% 98%;
+    --muted: 265 12% 25%;
+    --muted-foreground: 265 10% 70%;
+    --accent: 215 75% 51%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 265 12% 25%;
+    --input: 265 12% 25%;
+    --ring: 249 48% 62%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-body overflow-hidden h-full;
+    color: #F8F7F9;
+  }
+  html, body {
+    height: 100%;
+  }
+}
+
+.apple-glass {
+  @apply bg-opacity-70 backdrop-blur-xl border border-white/10;
+}
+
+.wallet-card-shadow {
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
